@@ -156,10 +156,21 @@
             const newAngle = getAngle(e);
 
             if (isDragging === 'minute') {
-                if (lastAngle > 300 && newAngle < 60) currentH++;
-                else if (lastAngle < 60 && newAngle > 300) currentH--;
-                currentM = Math.round(newAngle / 6) % 60;
-                lastAngle = newAngle;
+                // Calculate the angular change
+                let angleDelta = newAngle - lastAngle;
+    
+                // Normalize the delta to handle 360-degree wraparound
+                if (angleDelta > 180) {
+                    angleDelta -= 360;
+                    currentH++;
+                } else if (angleDelta < -180) {
+                    angleDelta += 360;
+                    currentH--;
+                }
+    
+    currentM = Math.round(newAngle / 6) % 60;
+    lastAngle = newAngle;
+}
             } else {
                 const lap = Math.floor(currentH / 12);
                 currentH = (lap * 12) + Math.floor(newAngle / 30);
