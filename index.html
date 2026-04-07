@@ -151,21 +151,31 @@
             return (angle + 360) % 360;
         }
 
-        function handleMove(e) {
-            if (!isDragging) return;
-            const newAngle = getAngle(e);
+function handleMove(e) {
+    if (!isDragging) return;
+    const newAngle = getAngle(e);
 
-            if (isDragging === 'minute') {
-                if (lastAngle > 300 && newAngle < 60) currentH++;
-                else if (lastAngle < 60 && newAngle > 300) currentH--;
-                currentM = Math.round(newAngle / 6) % 60;
-                lastAngle = newAngle;
-            } else {
-                const lap = Math.floor(currentH / 12);
-                currentH = (lap * 12) + Math.floor(newAngle / 30);
-            }
-            updateUI();
+    if (isDragging === 'minute') {
+        // Calculate discrete minutes for both the previous and new angles
+        const newM = Math.round(newAngle / 6) % 60;
+        const lastM = Math.round(lastAngle / 6) % 60;
+
+        // Check if the minute value has visibly wrapped past the 12
+        if (lastM > 45 && newM < 15) {
+            currentH++; // Clockwise wrap
+        } else if (lastM < 15 && newM > 45) {
+            currentH--; // Counter-clockwise wrap
         }
+        
+        currentM = newM;
+        lastAngle = newAngle;
+    } else {
+        const lap = Math.floor(currentH / 12);
+        currentH = (lap * 12) + Math.floor(newAngle / 30);
+    }
+    
+    updateUI();
+}
 
         function resetClock() {
             currentH = 12;
